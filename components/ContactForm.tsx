@@ -44,31 +44,16 @@ function ContactFormFields({ lang, pcRequest, isSent, onSentChange }: ContactFor
   const [status, setStatus] = useState<"idle" | "error">("idle");
   const [message, setMessage] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const pcProfile = searchParams.get("pcProfile") || "";
-  const pcLabel = searchParams.get("pcLabel") || "";
-  const pcTotal = searchParams.get("pcTotal") || "";
-  const pcExtras = searchParams.get("pcExtras") || "";
-  const pcExtrasLabel = searchParams.get("pcExtrasLabel") || "";
-  const pcComponents = searchParams.get("pcComponents") || "";
-  const pcComponentsLabel = searchParams.get("pcComponentsLabel") || "";
-  const pcApproval = searchParams.get("pcApproval") || "";
   const isSimpleModeRequest = pcRequest !== null;
-  const pcMode = isSimpleModeRequest ? "simple" : "";
-  const pcOrderIntent = pcRequest ? (pcRequest.wantsPaymentLink ? "1" : "0") : searchParams.get("pcOrderIntent") || "";
   const pcSimpleBudget = pcRequest?.budget || "";
   const pcSimpleUse = pcRequest?.useCase || "";
   const pcSimpleNotes = pcRequest?.notes || "";
-  const isOrderIntent = pcOrderIntent === "1";
   const success = searchParams.get("success") === "1";
   const [subjectValue, setSubjectValue] = useState(() =>
     isSimpleModeRequest
       ? lang === "nl"
         ? "Aanvraag eenvoudige pc-configuratiehulp"
         : "Simple PC configuration help request"
-      : pcLabel
-      ? lang === "nl"
-        ? (isOrderIntent ? "Bestelaanvraag pc-configuratie + betaallink" : "Offerteaanvraag pc-configuratie")
-        : (isOrderIntent ? "PC order request + payment link" : "Quote request for PC configuration")
       : ""
   );
   const [messageValue, setMessageValue] = useState(() =>
@@ -92,28 +77,6 @@ I would like simple help with building a PC.
 
 My questions or preferences:
 `
-      : pcLabel
-      ? lang === "nl"
-        ? `Hallo,
-
-Ik wil graag meer info en een offerte voor deze pc-configuratie:
-- Build: ${pcLabel}
-- Geschatte totaalprijs: € ${pcTotal || "onbekend"}
-- Extra hardware: ${pcExtrasLabel || "Geen extra hardware-upgrades"}
-- Bestellen + betaallink: ${isOrderIntent ? "Ja" : "Nee"}
-
-Mijn vragen of voorkeuren:
-`
-        : `Hello,
-
-I would like more information and a quote for this PC configuration:
-- Build: ${pcLabel}
-- Estimated total price: € ${pcTotal || "unknown"}
-- Extra hardware: ${pcExtrasLabel || "No extra hardware upgrades"}
-- Order + payment link: ${isOrderIntent ? "Yes" : "No"}
-
-My questions or preferences:
-`
       : ""
   );
 
@@ -122,19 +85,9 @@ My questions or preferences:
         successTitle: "Bedankt voor je bericht!",
         successText: "We nemen snel contact met je op.",
         errorTitle: "Versturen mislukt",
-        selectedBuild: "Gekozen pc-configuratie",
-        totalLabel: "Geschatte totaalprijs",
-        extrasLabel: "Extra hardware",
-        componentsLabel: "Componentkeuze",
-        approvalLabel: "Akkoord op indicatie",
-        orderIntentLabel: "Bestellen + betaallink",
         simpleBudgetLabel: "Richtbudget",
         simpleUseLabel: "Gebruik",
         simpleNotesLabel: "Extra wensen",
-        approvalYes: "Ja",
-        approvalNo: "Nee",
-        flowTitle: "Wat gebeurt er na je aanvraag?",
-        flowText: "We bekijken je configuratie intern, doen waar nodig prijs- of onderdeelaanpassingen en sturen je daarna een finale offerte.",
         name: "Naam",
         namePlaceholder: "Jouw naam",
         email: "E-mailadres",
@@ -149,19 +102,9 @@ My questions or preferences:
         successTitle: "Thanks for your message!",
         successText: "We will get back to you soon.",
         errorTitle: "Sending failed",
-        selectedBuild: "Selected PC configuration",
-        totalLabel: "Estimated total price",
-        extrasLabel: "Extra hardware",
-        componentsLabel: "Component selection",
-        approvalLabel: "Approved estimate",
-        orderIntentLabel: "Order + payment link",
         simpleBudgetLabel: "Target budget",
         simpleUseLabel: "Use case",
         simpleNotesLabel: "Extra preferences",
-        approvalYes: "Yes",
-        approvalNo: "No",
-        flowTitle: "What happens after your request?",
-        flowText: "We review your configuration internally, adjust pricing or components if needed, and then send you a final quote.",
         name: "Name",
         namePlaceholder: "Your name",
         email: "Email address",
@@ -228,18 +171,6 @@ My questions or preferences:
       )}
 
       <div className="space-y-5">
-        {pcLabel ? (
-          <div className="rounded-2xl border border-[color:var(--border)] bg-[color:var(--surface)] p-4 text-sm leading-6 text-[color:var(--muted)]">
-            <p className="font-semibold text-[color:var(--foreground)]">{copy.selectedBuild}</p>
-            <p className="mt-2">{pcLabel}</p>
-            <p className="mt-1">{copy.totalLabel}: € {pcTotal || (lang === "nl" ? "onbekend" : "unknown")}</p>
-            <p className="mt-1">{copy.extrasLabel}: {pcExtrasLabel || (lang === "nl" ? "Geen extra hardware-upgrades" : "No extra hardware upgrades")}</p>
-            <p className="mt-1">{copy.componentsLabel}: {pcComponentsLabel || (lang === "nl" ? "Niet opgegeven" : "Not provided")}</p>
-            <p className="mt-1">{copy.approvalLabel}: {pcApproval === "1" ? copy.approvalYes : copy.approvalNo}</p>
-            <p className="mt-1">{copy.orderIntentLabel}: {isOrderIntent ? copy.approvalYes : copy.approvalNo}</p>
-          </div>
-        ) : null}
-
         {isSimpleModeRequest ? (
           <div className="rounded-2xl border border-[color:var(--border)] bg-[color:var(--surface)] p-4 text-sm leading-6 text-[color:var(--muted)]">
             <p className="font-semibold text-[color:var(--foreground)]">{lang === "nl" ? "Eenvoudige pc-configuratiehulp" : "Simple PC configuration help"}</p>
@@ -249,12 +180,6 @@ My questions or preferences:
           </div>
         ) : null}
 
-        {pcLabel ? (
-          <div className="rounded-2xl bg-[color:var(--accent-soft)]/70 p-4 text-sm leading-6 text-[color:var(--muted)]">
-            <p className="font-semibold text-[color:var(--foreground)]">{copy.flowTitle}</p>
-            <p className="mt-1">{copy.flowText}</p>
-          </div>
-        ) : null}
         <div>
           <label htmlFor="name" className="block text-sm font-semibold text-[color:var(--foreground)]">
             {copy.name}
@@ -320,19 +245,8 @@ My questions or preferences:
           <input type="text" name={contactHoneypotField} tabIndex={-1} autoComplete="off" />
         </div>
         <input type="hidden" name="lang" value={lang} />
-        <input type="hidden" name="pcProfile" value={pcProfile} />
-        <input type="hidden" name="pcLabel" value={pcLabel} />
-        <input type="hidden" name="pcTotal" value={pcTotal} />
-        <input type="hidden" name="pcExtras" value={pcExtras} />
-        <input type="hidden" name="pcExtrasLabel" value={pcExtrasLabel} />
-        <input type="hidden" name="pcComponents" value={pcComponents} />
-        <input type="hidden" name="pcComponentsLabel" value={pcComponentsLabel} />
-        <input type="hidden" name="pcApproval" value={pcApproval} />
-        <input type="hidden" name="pcOrderIntent" value={pcOrderIntent} />
-        <input type="hidden" name="pcMode" value={pcMode} />
-        <input type="hidden" name="pcSimpleBudget" value={pcSimpleBudget} />
-        <input type="hidden" name="pcSimpleUse" value={pcSimpleUse} />
-        <input type="hidden" name="pcSimpleNotes" value={pcSimpleNotes} />
+        <input type="hidden" name="pcMode" value={pcRequest ? "simple" : ""} />
+        <input type="hidden" name="pcOrderIntent" value={pcRequest?.wantsPaymentLink ? "1" : "0"} />
         <p className="text-sm leading-6 text-[color:var(--muted)]">
           {lang === "nl" ? "We gebruiken je gegevens om je vraag te beantwoorden." : "We use your data to answer your question."}{" "}
           <Link

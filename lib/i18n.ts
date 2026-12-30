@@ -6,14 +6,6 @@ export function resolveLang(value: string | string[] | null | undefined): Lang {
   return normalized === "en" ? "en" : "nl";
 }
 
-export function oppositeLang(lang: Lang): Lang {
-  return lang === "nl" ? "en" : "nl";
-}
-
-export function langLabel(lang: Lang) {
-  return lang === "nl" ? "Nederlands" : "English";
-}
-
 export function buildLocalizedHref(
   pathname: string,
   currentSearchParams: string,

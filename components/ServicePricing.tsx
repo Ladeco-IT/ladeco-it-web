@@ -1,4 +1,4 @@
-import { serviceRates } from "@/lib/pcBuilderCatalog";
+import { serviceRates } from "@/lib/serviceRates";
 import { type Lang } from "@/lib/i18n";
 
 const euro = new Intl.NumberFormat("nl-BE", {

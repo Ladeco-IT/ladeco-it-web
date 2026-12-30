@@ -7,7 +7,6 @@ import { buildLocalizedHref, resolveLang, type Lang } from "@/lib/i18n";
 
 const resend = process.env.RESEND_API_KEY ? new Resend(process.env.RESEND_API_KEY) : null;
 
-const maxPcFieldLength = 2000;
 const emailPattern = /^[^\s@<>,;"]+@[^\s@<>,;"]+\.[^\s@<>,;"]+$/;
 
 const errorMessages = {
@@ -125,41 +124,9 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: errors.email }, { status: 400 });
   }
 
-  const readPcField = (field: string) => readLine(formData, field).slice(0, maxPcFieldLength);
-  const pcProfile = readPcField("pcProfile");
-  const pcLabel = readPcField("pcLabel");
-  const pcTotal = readPcField("pcTotal");
-  const pcExtras = readPcField("pcExtras");
-  const pcExtrasLabel = readPcField("pcExtrasLabel");
-  const pcComponents = readPcField("pcComponents");
-  const pcComponentsLabel = readPcField("pcComponentsLabel");
-  const pcApproval = readPcField("pcApproval");
-  const pcOrderIntent = readPcField("pcOrderIntent");
-  const pcMode = readPcField("pcMode");
-  const isPcLead = Boolean(pcLabel || pcMode === "simple");
-  const isOrderIntent = pcOrderIntent === "1";
-  const approvalTag = pcApproval === "1" ? "AKKOORD" : "NOG TE BESPREKEN";
-  const orderTag = isOrderIntent ? "BETAALLINK GEWENST" : "OFFERTETRAJECT";
-  const subjectPrefix = isPcLead ? `[PC LEAD - ${approvalTag} - ${orderTag}] ` : "";
-
-  const pcSummaryHtml = pcLabel
-    ? `
-              <div style="margin-top: 24px; padding: 18px; background: #fff7ed; border: 1px solid #fed7aa; border-radius: 12px; color: #7c2d12;">
-                <p style="margin: 0 0 12px; font-weight: 700; color: #9a3412;">Gekozen pc-configuratie</p>
-                <p style="margin: 0 0 8px;"><strong>Build:</strong> ${escapeHtml(pcLabel)}</p>
-                <p style="margin: 0 0 8px;"><strong>Totaal:</strong> € ${escapeHtml(pcTotal || "onbekend")}</p>
-                <p style="margin: 0 0 8px;"><strong>Extra hardware:</strong> ${escapeHtml(pcExtrasLabel || "Geen extra hardware-upgrades")}</p>
-                <p style="margin: 0 0 8px;"><strong>Componenten:</strong> ${escapeHtml(pcComponentsLabel || "Niet opgegeven")}</p>
-                <p style="margin: 0 0 8px;"><strong>Akkoord prijsindicatie:</strong> ${pcApproval === "1" ? "Ja" : "Nee"}</p>
-                <p style="margin: 0 0 8px;"><strong>Bestellen + betaallink:</strong> ${isOrderIntent ? "Ja" : "Nee"}</p>
-                <p style="margin: 0;"><strong>Interne codes:</strong> profiel ${escapeHtml(pcProfile || "n.v.t.")}, components ${escapeHtml(pcComponents || "geen")}, extras ${escapeHtml(pcExtras || "geen")}</p>
-              </div>
-      `
-    : "";
-
-  const pcSummaryText = pcLabel
-    ? `\n\nPc-configuratie:\n- Build: ${pcLabel}\n- Totaal: € ${pcTotal || "onbekend"}\n- Extra hardware: ${pcExtrasLabel || "Geen extra hardware-upgrades"}\n- Componenten: ${pcComponentsLabel || "Niet opgegeven"}\n- Akkoord prijsindicatie: ${pcApproval === "1" ? "Ja" : "Nee"}\n- Bestellen + betaallink: ${isOrderIntent ? "Ja" : "Nee"}\n- Interne codes: profiel ${pcProfile || "n.v.t."}, components ${pcComponents || "geen"}, extras ${pcExtras || "geen"}`
-    : "";
+  const isPcLead = readLine(formData, "pcMode") === "simple";
+  const orderTag = readLine(formData, "pcOrderIntent") === "1" ? "BETAALLINK GEWENST" : "OFFERTETRAJECT";
+  const subjectPrefix = isPcLead ? `[PC LEAD - NOG TE BESPREKEN - ${orderTag}] ` : "";
 
   if (await isRateLimited(request)) {
     return NextResponse.json({ error: errors.rateLimit }, { status: 429 });
@@ -206,7 +173,6 @@ export async function POST(request: NextRequest) {
                 <p style="margin: 0 0 12px; font-weight: 700; color: #111827;">Bericht</p>
                 <div style="white-space: pre-wrap;">${escapeHtml(message).replace(/\n/g, "<br />")}</div>
               </div>
-              ${pcSummaryHtml}
             </div>
             <div style="padding: 16px 24px 24px; font-size: 12px; color: #6b7280; background: #f9fafb;">
               <p style="margin: 0;">Dit bericht is automatisch aangemaakt via het contactformulier van Ladeco IT.</p>
@@ -214,7 +180,7 @@ export async function POST(request: NextRequest) {
           </div>
         </div>
       `,
-      text: `Naam: ${name}\nE-mailadres: ${email}\nOnderwerp: ${subject}\n\nBericht:\n${message}${pcSummaryText}`,
+      text: `Naam: ${name}\nE-mailadres: ${email}\nOnderwerp: ${subject}\n\nBericht:\n${message}`,
     });
 
     if (error) {
