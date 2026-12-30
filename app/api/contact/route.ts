@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { Resend } from "resend";
 
 import { contactFieldLimits, contactHoneypotField } from "@/lib/contact";
-import { resolveLang } from "@/lib/i18n";
+import { buildLocalizedHref, resolveLang, type Lang } from "@/lib/i18n";
 
 const resend = process.env.RESEND_API_KEY ? new Resend(process.env.RESEND_API_KEY) : null;
 
@@ -74,6 +74,18 @@ async function isRateLimited(request: NextRequest) {
   }
 }
 
+function successResponse(request: NextRequest, lang: Lang) {
+  // A form submitted without JavaScript expects a page instead of JSON.
+  if (request.headers.get("accept")?.includes("text/html")) {
+    return new NextResponse(null, {
+      status: 303,
+      headers: { Location: buildLocalizedHref("/contact", "success=1", lang) },
+    });
+  }
+
+  return NextResponse.json({ success: true });
+}
+
 export async function POST(request: NextRequest) {
   let formData: FormData;
 
@@ -83,11 +95,12 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: errorMessages.nl.required }, { status: 400 });
   }
 
-  const errors = errorMessages[resolveLang(readField(formData, "lang"))];
+  const lang = resolveLang(readField(formData, "lang"));
+  const errors = errorMessages[lang];
 
   // Hidden field that only bots fill in. Pretend it worked so they don't adapt.
   if (readField(formData, contactHoneypotField)) {
-    return NextResponse.json({ success: true });
+    return successResponse(request, lang);
   }
 
   const name = readLine(formData, "name");
@@ -209,7 +222,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: errors.failed }, { status: 500 });
     }
 
-    return NextResponse.json({ success: true });
+    return successResponse(request, lang);
   } catch (error) {
     console.error("Contact mail not sent", error);
     return NextResponse.json({ error: errors.failed }, { status: 500 });
