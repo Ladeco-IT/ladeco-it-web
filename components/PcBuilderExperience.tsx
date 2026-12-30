@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 
 import { buildLocalizedHref, type Lang } from "@/lib/i18n";
+import { savePcRequest } from "@/lib/pcRequest";
 
 const euro = new Intl.NumberFormat("nl-BE", {
   style: "currency",
@@ -70,8 +71,16 @@ export default function PcBuilderExperience({ lang }: PcBuilderExperienceProps) 
       };
 
   const simpleUseCaseLabel = copy.usage[simpleUseCase];
-  const simpleQuery = `pcMode=simple&pcSimpleBudget=${encodeURIComponent(String(simpleBudget))}&pcSimpleUse=${encodeURIComponent(simpleUseCaseLabel)}&pcSimpleNotes=${encodeURIComponent(simpleNotes)}&pcOrderIntent=${wantsOrderAndPaymentLink ? "1" : "0"}`;
-  const simpleQuoteLink = buildLocalizedHref("/contact", simpleQuery, lang);
+  const simpleQuoteLink = buildLocalizedHref("/contact", "pcMode=simple", lang);
+
+  function handleRequest() {
+    savePcRequest({
+      budget: String(simpleBudget),
+      useCase: simpleUseCaseLabel,
+      notes: simpleNotes,
+      wantsPaymentLink: wantsOrderAndPaymentLink,
+    });
+  }
 
   return (
     <main className="space-y-8">
@@ -158,7 +167,7 @@ export default function PcBuilderExperience({ lang }: PcBuilderExperienceProps) 
             </div>
 
             <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-              <Link href={simpleQuoteLink} className="story-link inline-flex justify-center">
+              <Link href={simpleQuoteLink} onClick={handleRequest} className="story-link inline-flex justify-center">
                 {wantsOrderAndPaymentLink ? copy.orderIntentCta : copy.simpleCta}
               </Link>
               <Link href={buildLocalizedHref("/contact", lang === "nl" ? "" : "lang=en", lang)} className="story-link inline-flex justify-center">

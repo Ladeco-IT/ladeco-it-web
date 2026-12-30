@@ -1,4 +1,7 @@
-import { type Lang } from "@/lib/i18n";
+import Link from "next/link";
+
+import { openConsentSettings } from "@/lib/consent";
+import { buildLocalizedHref, type Lang } from "@/lib/i18n";
 
 type FooterProps = {
   lang: Lang;
@@ -15,6 +18,21 @@ export default function Footer({ lang }: FooterProps) {
         <div className="space-y-1 text-left sm:text-right">
           <p>{lang === "nl" ? "BTW-nummer" : "VAT number"}: 1038.797.150</p>
           <p>© {new Date().getFullYear()} Ladeco IT. {lang === "nl" ? "Alle rechten voorbehouden." : "All rights reserved."}</p>
+          <p>
+            <Link
+              href={buildLocalizedHref("/privacy", "", lang)}
+              className="underline! underline-offset-4 hover:text-[color:var(--accent)]"
+            >
+              {lang === "nl" ? "Privacyverklaring" : "Privacy policy"}
+            </Link>
+          </p>
+          <button
+            type="button"
+            onClick={openConsentSettings}
+            className="cursor-pointer underline underline-offset-4 hover:text-[color:var(--accent)]"
+          >
+            {lang === "nl" ? "Cookie-instellingen" : "Cookie settings"}
+          </button>
         </div>
       </div>
     </footer>
