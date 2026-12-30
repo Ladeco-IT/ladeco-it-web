@@ -2,6 +2,7 @@
 
 import { useRouter, useSearchParams } from "next/navigation";
 import { FormEvent, useState } from "react";
+import { contactFieldLimits, contactHoneypotField } from "@/lib/contact";
 import { buildLocalizedHref, type Lang } from "@/lib/i18n";
 
 type ContactFormProps = {
@@ -229,6 +230,7 @@ My questions or preferences:
           <input
             id="name"
             name="name"
+            maxLength={contactFieldLimits.name}
             type="text"
             required
             className="mt-3 w-full rounded-2xl border border-[color:var(--border)] bg-[color:var(--surface)] px-4 py-3 text-sm text-[color:var(--foreground)] outline-none transition focus:border-[color:var(--accent)]"
@@ -242,6 +244,7 @@ My questions or preferences:
           <input
             id="email"
             name="email"
+            maxLength={contactFieldLimits.email}
             type="email"
             required
             className="mt-3 w-full rounded-2xl border border-[color:var(--border)] bg-[color:var(--surface)] px-4 py-3 text-sm text-[color:var(--foreground)] outline-none transition focus:border-[color:var(--accent)]"
@@ -255,6 +258,7 @@ My questions or preferences:
           <input
             id="subject"
             name="subject"
+            maxLength={contactFieldLimits.subject}
             type="text"
             required
             value={subjectValue}
@@ -270,6 +274,7 @@ My questions or preferences:
           <textarea
             id="message"
             name="message"
+            maxLength={contactFieldLimits.message}
             rows={6}
             required
             value={messageValue}
@@ -278,6 +283,11 @@ My questions or preferences:
             placeholder={copy.messagePlaceholder}
           />
         </div>
+        {/* Honeypot: invisible to visitors, only bots fill this in. */}
+        <div className="hidden" aria-hidden="true">
+          <input type="text" name={contactHoneypotField} tabIndex={-1} autoComplete="off" />
+        </div>
+        <input type="hidden" name="lang" value={lang} />
         <input type="hidden" name="pcProfile" value={pcProfile} />
         <input type="hidden" name="pcLabel" value={pcLabel} />
         <input type="hidden" name="pcTotal" value={pcTotal} />

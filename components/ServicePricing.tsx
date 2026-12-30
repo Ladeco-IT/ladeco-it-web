@@ -93,7 +93,7 @@ export default function ServicePricing({ lang }: ServicePricingProps) {
     <section className="panel-soft space-y-8 p-6 sm:p-8 lg:p-10">
       <div className="max-w-3xl space-y-4">
         <p className="eyebrow">{copy.eyebrow}</p>
-        <h2 className="headline text-3xl sm:text-4xl lg:text-5xl">{copy.title}</h2>
+        <h1 className="headline text-3xl sm:text-4xl lg:text-5xl">{copy.title}</h1>
         <p className="text-base leading-8 text-[color:var(--muted)] sm:text-lg">
           {copy.intro}
         </p>
@@ -110,7 +110,7 @@ export default function ServicePricing({ lang }: ServicePricingProps) {
           >
             <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
               <div>
-                <h3 className="text-base font-semibold text-[color:var(--foreground)]">{service.title}</h3>
+                <h2 className="text-base font-semibold text-[color:var(--foreground)]">{service.title}</h2>
                 <p className="mt-2 text-sm leading-6 text-[color:var(--muted)]">{service.description}</p>
               </div>
               <p className="text-base font-semibold text-[color:var(--foreground)] sm:whitespace-nowrap">
@@ -123,7 +123,7 @@ export default function ServicePricing({ lang }: ServicePricingProps) {
       </div>
 
       <div className="rounded-[1.35rem] border border-dashed border-[color:var(--border)] bg-[color:var(--surface)] p-5">
-        <h3 className="text-base font-semibold text-[color:var(--foreground)]">{copy.otherRequestTitle}</h3>
+        <h2 className="text-base font-semibold text-[color:var(--foreground)]">{copy.otherRequestTitle}</h2>
         <p className="mt-2 text-sm leading-6 text-[color:var(--muted)]">{copy.otherRequestText}</p>
       </div>
     </section>
