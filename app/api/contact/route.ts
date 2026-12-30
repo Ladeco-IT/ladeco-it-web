@@ -1,24 +1,128 @@
+import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { NextRequest, NextResponse } from "next/server";
 import { Resend } from "resend";
 
+import { contactFieldLimits, contactHoneypotField } from "@/lib/contact";
+import { resolveLang } from "@/lib/i18n";
+
 const resend = process.env.RESEND_API_KEY ? new Resend(process.env.RESEND_API_KEY) : null;
 
+const maxPcFieldLength = 2000;
+const emailPattern = /^[^\s@<>,;"]+@[^\s@<>,;"]+\.[^\s@<>,;"]+$/;
+
+const errorMessages = {
+  nl: {
+    required: "Vul alle velden in.",
+    email: "Vul een geldig e-mailadres in.",
+    tooLong: "Je bericht of een van de velden is te lang.",
+    rateLimit: "Je hebt te veel berichten verstuurd. Probeer het over een minuut opnieuw.",
+    failed: "Er ging iets mis bij het versturen. Probeer het later opnieuw of bel ons.",
+  },
+  en: {
+    required: "Please fill in all fields.",
+    email: "Please enter a valid email address.",
+    tooLong: "Your message or one of the fields is too long.",
+    rateLimit: "You have sent too many messages. Please try again in a minute.",
+    failed: "Something went wrong while sending. Please try again later or call us.",
+  },
+};
+
+type RateLimiter = {
+  limit(options: { key: string }): Promise<{ success: boolean }>;
+};
+
+function escapeHtml(value: string) {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function readField(formData: FormData, field: string) {
+  const value = formData.get(field);
+  // Browsers submit line breaks as CRLF, which would count double towards the length limits.
+  return typeof value === "string" ? value.replace(/\r\n/g, "\n").trim() : "";
+}
+
+// Single-line values end up in the mail subject, so they may not contain line breaks.
+function readLine(formData: FormData, field: string) {
+  return readField(formData, field).replace(/\s+/g, " ");
+}
+
+async function isRateLimited(request: NextRequest) {
+  let limiter: RateLimiter | undefined;
+
+  try {
+    limiter = (getCloudflareContext().env as { CONTACT_RATE_LIMITER?: RateLimiter }).CONTACT_RATE_LIMITER;
+  } catch {
+    // No Cloudflare context, for example with `next start`.
+  }
+
+  if (!limiter) {
+    return false;
+  }
+
+  try {
+    const { success } = await limiter.limit({ key: request.headers.get("cf-connecting-ip") ?? "unknown" });
+    return !success;
+  } catch (error) {
+    // Never lose a customer's message because the limiter itself fails.
+    console.error("Contact rate limiter failed", error);
+    return false;
+  }
+}
+
 export async function POST(request: NextRequest) {
-  const formData = await request.formData();
-  const name = String(formData.get("name") || "").trim();
-  const email = String(formData.get("email") || "").trim();
-  const subject = String(formData.get("subject") || "").trim();
-  const message = String(formData.get("message") || "").trim();
-  const pcProfile = String(formData.get("pcProfile") || "").trim();
-  const pcLabel = String(formData.get("pcLabel") || "").trim();
-  const pcTotal = String(formData.get("pcTotal") || "").trim();
-  const pcExtras = String(formData.get("pcExtras") || "").trim();
-  const pcExtrasLabel = String(formData.get("pcExtrasLabel") || "").trim();
-  const pcComponents = String(formData.get("pcComponents") || "").trim();
-  const pcComponentsLabel = String(formData.get("pcComponentsLabel") || "").trim();
-  const pcApproval = String(formData.get("pcApproval") || "").trim();
-  const pcOrderIntent = String(formData.get("pcOrderIntent") || "").trim();
-  const pcMode = String(formData.get("pcMode") || "").trim();
+  let formData: FormData;
+
+  try {
+    formData = await request.formData();
+  } catch {
+    return NextResponse.json({ error: errorMessages.nl.required }, { status: 400 });
+  }
+
+  const errors = errorMessages[resolveLang(readField(formData, "lang"))];
+
+  // Hidden field that only bots fill in. Pretend it worked so they don't adapt.
+  if (readField(formData, contactHoneypotField)) {
+    return NextResponse.json({ success: true });
+  }
+
+  const name = readLine(formData, "name");
+  const email = readLine(formData, "email");
+  const subject = readLine(formData, "subject");
+  const message = readField(formData, "message");
+
+  if (!name || !email || !subject || !message) {
+    return NextResponse.json({ error: errors.required }, { status: 400 });
+  }
+
+  if (
+    name.length > contactFieldLimits.name ||
+    email.length > contactFieldLimits.email ||
+    subject.length > contactFieldLimits.subject ||
+    message.length > contactFieldLimits.message
+  ) {
+    return NextResponse.json({ error: errors.tooLong }, { status: 400 });
+  }
+
+  if (!emailPattern.test(email)) {
+    return NextResponse.json({ error: errors.email }, { status: 400 });
+  }
+
+  const readPcField = (field: string) => readLine(formData, field).slice(0, maxPcFieldLength);
+  const pcProfile = readPcField("pcProfile");
+  const pcLabel = readPcField("pcLabel");
+  const pcTotal = readPcField("pcTotal");
+  const pcExtras = readPcField("pcExtras");
+  const pcExtrasLabel = readPcField("pcExtrasLabel");
+  const pcComponents = readPcField("pcComponents");
+  const pcComponentsLabel = readPcField("pcComponentsLabel");
+  const pcApproval = readPcField("pcApproval");
+  const pcOrderIntent = readPcField("pcOrderIntent");
+  const pcMode = readPcField("pcMode");
   const isPcLead = Boolean(pcLabel || pcMode === "simple");
   const isOrderIntent = pcOrderIntent === "1";
   const approvalTag = pcApproval === "1" ? "AKKOORD" : "NOG TE BESPREKEN";
@@ -29,13 +133,13 @@ export async function POST(request: NextRequest) {
     ? `
               <div style="margin-top: 24px; padding: 18px; background: #fff7ed; border: 1px solid #fed7aa; border-radius: 12px; color: #7c2d12;">
                 <p style="margin: 0 0 12px; font-weight: 700; color: #9a3412;">Gekozen pc-configuratie</p>
-                <p style="margin: 0 0 8px;"><strong>Build:</strong> ${pcLabel}</p>
-                <p style="margin: 0 0 8px;"><strong>Totaal:</strong> € ${pcTotal || "onbekend"}</p>
-                <p style="margin: 0 0 8px;"><strong>Extra hardware:</strong> ${pcExtrasLabel || "Geen extra hardware-upgrades"}</p>
-                <p style="margin: 0 0 8px;"><strong>Componenten:</strong> ${pcComponentsLabel || "Niet opgegeven"}</p>
+                <p style="margin: 0 0 8px;"><strong>Build:</strong> ${escapeHtml(pcLabel)}</p>
+                <p style="margin: 0 0 8px;"><strong>Totaal:</strong> € ${escapeHtml(pcTotal || "onbekend")}</p>
+                <p style="margin: 0 0 8px;"><strong>Extra hardware:</strong> ${escapeHtml(pcExtrasLabel || "Geen extra hardware-upgrades")}</p>
+                <p style="margin: 0 0 8px;"><strong>Componenten:</strong> ${escapeHtml(pcComponentsLabel || "Niet opgegeven")}</p>
                 <p style="margin: 0 0 8px;"><strong>Akkoord prijsindicatie:</strong> ${pcApproval === "1" ? "Ja" : "Nee"}</p>
                 <p style="margin: 0 0 8px;"><strong>Bestellen + betaallink:</strong> ${isOrderIntent ? "Ja" : "Nee"}</p>
-                <p style="margin: 0;"><strong>Interne codes:</strong> profiel ${pcProfile || "n.v.t."}, components ${pcComponents || "geen"}, extras ${pcExtras || "geen"}</p>
+                <p style="margin: 0;"><strong>Interne codes:</strong> profiel ${escapeHtml(pcProfile || "n.v.t.")}, components ${escapeHtml(pcComponents || "geen")}, extras ${escapeHtml(pcExtras || "geen")}</p>
               </div>
       `
     : "";
@@ -44,12 +148,13 @@ export async function POST(request: NextRequest) {
     ? `\n\nPc-configuratie:\n- Build: ${pcLabel}\n- Totaal: € ${pcTotal || "onbekend"}\n- Extra hardware: ${pcExtrasLabel || "Geen extra hardware-upgrades"}\n- Componenten: ${pcComponentsLabel || "Niet opgegeven"}\n- Akkoord prijsindicatie: ${pcApproval === "1" ? "Ja" : "Nee"}\n- Bestellen + betaallink: ${isOrderIntent ? "Ja" : "Nee"}\n- Interne codes: profiel ${pcProfile || "n.v.t."}, components ${pcComponents || "geen"}, extras ${pcExtras || "geen"}`
     : "";
 
-  if (!name || !email || !subject || !message) {
-    return NextResponse.json({ error: "Vul alle velden in." }, { status: 400 });
+  if (await isRateLimited(request)) {
+    return NextResponse.json({ error: errors.rateLimit }, { status: 429 });
   }
 
   if (!resend) {
-    return NextResponse.json({ error: "RESEND_API_KEY is niet ingesteld." }, { status: 500 });
+    console.error("Contact mail not sent: RESEND_API_KEY is not set");
+    return NextResponse.json({ error: errors.failed }, { status: 500 });
   }
 
   try {
@@ -57,7 +162,7 @@ export async function POST(request: NextRequest) {
     const to = isPcLead
       ? ["alessio@ladeco-it.com", "thibaut@ladeco-it.com"]
       : ["alessio@ladeco-it.com"];
-    const { data, error } = await resend.emails.send({
+    const { error } = await resend.emails.send({
       from: `Ladeco IT <${from}>`,
       to,
       replyTo: email,
@@ -73,20 +178,20 @@ export async function POST(request: NextRequest) {
               <table role="presentation" style="width: 100%; border-collapse: collapse;">
                 <tr>
                   <td style="padding: 10px 0; vertical-align: top; width: 120px; font-weight: 700; color: #111827;">Naam</td>
-                  <td style="padding: 10px 0; color: #4b5563;">${name}</td>
+                  <td style="padding: 10px 0; color: #4b5563;">${escapeHtml(name)}</td>
                 </tr>
                 <tr>
                   <td style="padding: 10px 0; vertical-align: top; font-weight: 700; color: #111827;">E-mail</td>
-                  <td style="padding: 10px 0; color: #4b5563;">${email}</td>
+                  <td style="padding: 10px 0; color: #4b5563;">${escapeHtml(email)}</td>
                 </tr>
                 <tr>
                   <td style="padding: 10px 0; vertical-align: top; font-weight: 700; color: #111827;">Onderwerp</td>
-                  <td style="padding: 10px 0; color: #4b5563;">${subject}</td>
+                  <td style="padding: 10px 0; color: #4b5563;">${escapeHtml(subject)}</td>
                 </tr>
               </table>
               <div style="margin-top: 24px; padding: 18px; background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 12px; color: #374151;">
                 <p style="margin: 0 0 12px; font-weight: 700; color: #111827;">Bericht</p>
-                <div style="white-space: pre-wrap;">${message.replace(/\n/g, "<br />")}</div>
+                <div style="white-space: pre-wrap;">${escapeHtml(message).replace(/\n/g, "<br />")}</div>
               </div>
               ${pcSummaryHtml}
             </div>
@@ -100,12 +205,13 @@ export async function POST(request: NextRequest) {
     });
 
     if (error) {
-      return NextResponse.json({ error: error.message }, { status: 500 });
+      console.error("Contact mail not sent", error);
+      return NextResponse.json({ error: errors.failed }, { status: 500 });
     }
 
-    return NextResponse.json({ success: true, id: data?.id });
+    return NextResponse.json({ success: true });
   } catch (error) {
-    const message = error instanceof Error ? error.message : "Er ging iets mis bij het versturen.";
-    return NextResponse.json({ error: message }, { status: 500 });
+    console.error("Contact mail not sent", error);
+    return NextResponse.json({ error: errors.failed }, { status: 500 });
   }
 }
