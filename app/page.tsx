@@ -115,8 +115,7 @@ export default async function Home({ searchParams }: { searchParams?: Promise<{ 
 
   return (
     <main className="space-y-16">
-      <RevealOnScroll>
-        <section className="grid gap-10 lg:grid-cols-[0.95fr_1.05fr] lg:items-center">
+      <section className="grid gap-10 lg:grid-cols-[0.95fr_1.05fr] lg:items-center">
         <div className="space-y-6">
           <p className="eyebrow">{copy.eyebrow}</p>
           <h1 className="headline text-4xl sm:text-5xl lg:text-6xl">
@@ -148,8 +147,7 @@ export default async function Home({ searchParams }: { searchParams?: Promise<{ 
             />
           </div>
         </div>
-        </section>
-      </RevealOnScroll>
+      </section>
 
       <RevealOnScroll>
         <section className="grid gap-10 lg:grid-cols-2 lg:items-center">
@@ -160,9 +158,7 @@ export default async function Home({ searchParams }: { searchParams?: Promise<{ 
               alt={copy.sections[0].imageAlt}
               fill
               sizes="(max-width: 1024px) 100vw, 50vw"
-              loading="eager"
-              priority
-                unoptimized
+              loading="lazy"
               className="object-cover"
             />
           </div>
@@ -199,8 +195,7 @@ export default async function Home({ searchParams }: { searchParams?: Promise<{ 
               alt={copy.sections[1].imageAlt}
               fill
               sizes="(max-width: 1024px) 100vw, 50vw"
-                loading="eager"
-                unoptimized
+              loading="lazy"
               className="object-cover"
             />
           </div>

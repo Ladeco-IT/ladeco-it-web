@@ -86,8 +86,8 @@ export default async function ContactPage({ searchParams }: { searchParams?: Pro
             {copy.directText}
           </p>
           <div className="space-y-2 text-sm">
-            <p>{lang === "nl" ? "Telefoon" : "Phone"}: +32 478 22 86 26</p>
-            <p>E-mail: info@ladeco-it.com</p>
+            <p>{lang === "nl" ? "Telefoon" : "Phone"}: <a href="tel:+32478228626" className="underline underline-offset-4 hover:text-[color:var(--accent)]">+32 478 22 86 26</a></p>
+            <p>E-mail: <a href="mailto:info@ladeco-it.com" className="underline underline-offset-4 hover:text-[color:var(--accent)]">info@ladeco-it.com</a></p>
             <p> Service: 7/7</p>
           </div>
         </div>

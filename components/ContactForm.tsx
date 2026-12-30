@@ -115,7 +115,6 @@ My questions or preferences:
         messagePlaceholder: "Vertel ons wat je nodig hebt...",
         submit: isSubmitting ? "Versturen..." : "Verstuur bericht",
         genericError: "Er ging iets mis bij het versturen van je bericht.",
-        successRedirect: "/contact?success=1",
       }
     : {
         successTitle: "Thanks for your message!",
@@ -143,7 +142,6 @@ My questions or preferences:
         messagePlaceholder: "Tell us what you need...",
         submit: isSubmitting ? "Sending..." : "Send message",
         genericError: "Something went wrong while sending your message.",
-        successRedirect: "/contact?success=1&lang=en",
       };
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -168,7 +166,10 @@ My questions or preferences:
       }
 
       form.reset();
-      router.replace(buildLocalizedHref("/contact", lang === "nl" ? "success=1" : "success=1", lang), { scroll: false });
+      setSubjectValue("");
+      setMessageValue("");
+      // Drop the pc-builder parameters so the next message starts clean.
+      router.replace(buildLocalizedHref("/contact", "", lang), { scroll: false });
       setStatus("success");
       setMessage(`${copy.successTitle} ${copy.successText}`);
     } catch (error) {
@@ -180,8 +181,9 @@ My questions or preferences:
   }
 
   return (
-    <form onSubmit={handleSubmit} className="panel-soft p-6 sm:p-7">
-      {(success || status === "success") && (
+    // action/method are the fallback for a submit before JavaScript has loaded.
+    <form action="/api/contact" method="post" onSubmit={handleSubmit} className="panel-soft p-6 sm:p-7">
+      {(status === "success" || (success && status === "idle" && !isSubmitting)) && (
         <div className="mb-6 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-emerald-900">
           <p className="text-sm font-semibold">{copy.successTitle}</p>
           <p className="mt-1 text-sm">{copy.successText}</p>

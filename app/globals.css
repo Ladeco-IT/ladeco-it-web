@@ -162,7 +162,7 @@ textarea {
   transform: translateY(0) scale(1);
 }
 
-@media (prefers-reduced-motion: reduce) {
+@media (prefers-reduced-motion: reduce), (scripting: none) {
   .scroll-reveal {
     opacity: 1;
     transform: none;

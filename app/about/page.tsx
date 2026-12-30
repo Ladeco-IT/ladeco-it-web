@@ -157,8 +157,7 @@ export default async function AboutPage({ searchParams }: { searchParams?: Promi
 
   return (
     <main className="space-y-14">
-      <RevealOnScroll>
-        <section className="grid gap-8 lg:grid-cols-[1.1fr_0.9fr] lg:items-start">
+      <section className="grid gap-8 lg:grid-cols-[1.1fr_0.9fr] lg:items-start">
         <div className="space-y-4">
           <p className="eyebrow">{copy.eyebrow}</p>
           <h1 className="headline text-4xl sm:text-5xl lg:text-6xl">
@@ -173,8 +172,7 @@ export default async function AboutPage({ searchParams }: { searchParams?: Promi
           <p className="text-sm font-semibold uppercase tracking-[0.26em] text-[color:var(--accent)]">{copy.companyTitle}</p>
           <p className="text-base leading-7">{copy.companyText}</p>
         </div>
-        </section>
-      </RevealOnScroll>
+      </section>
 
       <RevealOnScroll>
         <section className="panel-soft p-6 sm:p-8">

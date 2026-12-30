@@ -43,8 +43,8 @@ export default function Header({ lang, searchParams }: HeaderProps) {
     >
       <div className="px-4 py-3 sm:px-6 sm:py-4 lg:px-8 lg:py-5">
         <header className="w-full rounded-none border-0 bg-transparent px-0 py-0">
-          <div className="relative flex min-w-0 items-center gap-3 sm:grid sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] sm:items-center">
-            <Link href={buildLocalizedHref("/", searchParams, lang)} className="flex min-w-0 flex-1 items-center gap-2 sm:justify-self-start sm:gap-3">
+          <div className="relative flex min-w-0 items-center gap-3 lg:grid lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
+            <Link href={buildLocalizedHref("/", "", lang)} className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3 lg:justify-self-start">
               <div className="relative h-10 w-10 shrink-0 overflow-hidden bg-transparent p-0 sm:h-14 sm:w-14">
                 <Image
                   src="/logo.png"
@@ -62,14 +62,14 @@ export default function Header({ lang, searchParams }: HeaderProps) {
               </div>
             </Link>
 
-            <div className="hidden justify-self-center sm:flex sm:items-center sm:gap-2">
+            <div className="hidden justify-self-center lg:flex lg:items-center lg:gap-2">
               <div className="flex items-center gap-2">
                 {navLinks.map((link) => {
                   const isActive = pathname === link.href;
                   return (
                     <Link
                       key={link.href}
-                      href={buildLocalizedHref(link.href, searchParams, lang)}
+                      href={buildLocalizedHref(link.href, "", lang)}
                       aria-current={isActive ? "page" : undefined}
                       className={`rounded-full px-3.5 py-2 text-sm font-medium transition-colors duration-200 ${isActive ? "bg-[color:var(--accent)] text-white shadow-sm shadow-[rgba(36,25,19,0.12)]" : "text-[color:var(--muted)] hover:bg-[color:var(--accent-soft)] hover:text-[color:var(--foreground)]"}`}
                       style={isActive ? { color: "#ffffff" } : undefined}
@@ -81,7 +81,7 @@ export default function Header({ lang, searchParams }: HeaderProps) {
               </div>
             </div>
 
-            <div className="hidden sm:flex sm:justify-self-end sm:items-center">
+            <div className="hidden lg:flex lg:justify-self-end lg:items-center">
               <label className="relative">
                 <span className="sr-only">{lang === "nl" ? "Selecteer taal" : "Select language"}</span>
                 <select
@@ -98,7 +98,7 @@ export default function Header({ lang, searchParams }: HeaderProps) {
               </label>
             </div>
 
-            <div className="ml-auto flex shrink-0 items-center gap-2 sm:hidden">
+            <div className="ml-auto flex shrink-0 items-center gap-2 lg:hidden">
               <button
                 type="button"
                 className="group inline-flex h-11 w-11 items-center justify-center rounded-full border border-[color:var(--border)] bg-[color:var(--surface)] text-[color:var(--foreground)] transition hover:bg-[color:var(--accent-soft)]"
@@ -120,7 +120,7 @@ export default function Header({ lang, searchParams }: HeaderProps) {
             id="mobile-navigation"
             aria-hidden={!isOpen}
             inert={!isOpen}
-            className={`mt-4 flex flex-col gap-2 overflow-hidden text-sm transition-[max-height,opacity,transform] duration-300 ease-in-out sm:hidden ${isOpen ? "max-h-[32rem] opacity-100" : "pointer-events-none max-h-0 -translate-y-2 opacity-0"}`}
+            className={`flex flex-col gap-2 overflow-hidden text-sm transition-[max-height,margin,opacity,transform] duration-300 ease-in-out lg:hidden ${isOpen ? "mt-4 max-h-[32rem] opacity-100" : "pointer-events-none max-h-0 -translate-y-2 opacity-0"}`}
           >
             <label className="relative mb-2 block">
               <span className="sr-only">{lang === "nl" ? "Selecteer taal" : "Select language"}</span>
@@ -141,7 +141,7 @@ export default function Header({ lang, searchParams }: HeaderProps) {
               return (
                 <Link
                   key={link.href}
-                  href={buildLocalizedHref(link.href, searchParams, lang)}
+                  href={buildLocalizedHref(link.href, "", lang)}
                   aria-current={isActive ? "page" : undefined}
                   className={`rounded-full px-3.5 py-2 font-medium transition ${isActive ? "bg-[color:var(--accent)] text-white shadow-sm shadow-[rgba(36,25,19,0.12)]" : "text-[color:var(--muted)] hover:bg-[color:var(--accent-soft)] hover:text-[color:var(--foreground)]"}`}
                   style={isActive ? { color: "#ffffff" } : undefined}
