@@ -1,18 +1,47 @@
 'use client';
 
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { FormEvent, useState } from "react";
+import { FormEvent, useState, useSyncExternalStore } from "react";
 import { contactFieldLimits, contactHoneypotField } from "@/lib/contact";
 import { buildLocalizedHref, type Lang } from "@/lib/i18n";
+import { clearPcRequest, getStoredPcRequest, parsePcRequest, type PcRequest } from "@/lib/pcRequest";
 
 type ContactFormProps = {
   lang: Lang;
 };
 
+const subscribeToNothing = () => () => {};
+
 export default function ContactForm({ lang }: ContactFormProps) {
+  const searchParams = useSearchParams();
+  const [isSent, setIsSent] = useState(false);
+  const storedRequest = useSyncExternalStore(subscribeToNothing, getStoredPcRequest, () => null);
+  const activeRequest = searchParams.get("pcMode") === "simple" ? storedRequest : null;
+
+  // The key restarts the form when the pc request becomes available or is cleared,
+  // so the prefilled subject and message always match it.
+  return (
+    <ContactFormFields
+      key={activeRequest ?? "empty"}
+      lang={lang}
+      pcRequest={parsePcRequest(activeRequest)}
+      isSent={isSent}
+      onSentChange={setIsSent}
+    />
+  );
+}
+
+type ContactFormFieldsProps = ContactFormProps & {
+  pcRequest: PcRequest | null;
+  isSent: boolean;
+  onSentChange: (isSent: boolean) => void;
+};
+
+function ContactFormFields({ lang, pcRequest, isSent, onSentChange }: ContactFormFieldsProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const [status, setStatus] = useState<"idle" | "success" | "error">("idle");
+  const [status, setStatus] = useState<"idle" | "error">("idle");
   const [message, setMessage] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const pcProfile = searchParams.get("pcProfile") || "";
@@ -23,12 +52,12 @@ export default function ContactForm({ lang }: ContactFormProps) {
   const pcComponents = searchParams.get("pcComponents") || "";
   const pcComponentsLabel = searchParams.get("pcComponentsLabel") || "";
   const pcApproval = searchParams.get("pcApproval") || "";
-  const pcOrderIntent = searchParams.get("pcOrderIntent") || "";
-  const pcMode = searchParams.get("pcMode") || "";
-  const pcSimpleBudget = searchParams.get("pcSimpleBudget") || "";
-  const pcSimpleUse = searchParams.get("pcSimpleUse") || "";
-  const pcSimpleNotes = searchParams.get("pcSimpleNotes") || "";
-  const isSimpleModeRequest = pcMode === "simple";
+  const isSimpleModeRequest = pcRequest !== null;
+  const pcMode = isSimpleModeRequest ? "simple" : "";
+  const pcOrderIntent = pcRequest ? (pcRequest.wantsPaymentLink ? "1" : "0") : searchParams.get("pcOrderIntent") || "";
+  const pcSimpleBudget = pcRequest?.budget || "";
+  const pcSimpleUse = pcRequest?.useCase || "";
+  const pcSimpleNotes = pcRequest?.notes || "";
   const isOrderIntent = pcOrderIntent === "1";
   const success = searchParams.get("success") === "1";
   const [subjectValue, setSubjectValue] = useState(() =>
@@ -148,6 +177,7 @@ My questions or preferences:
     event.preventDefault();
     setIsSubmitting(true);
     setStatus("idle");
+    onSentChange(false);
     setMessage("");
 
     const form = event.currentTarget;
@@ -168,10 +198,10 @@ My questions or preferences:
       form.reset();
       setSubjectValue("");
       setMessageValue("");
-      // Drop the pc-builder parameters so the next message starts clean.
+      // Drop the pc-builder choices so the next message starts clean.
+      clearPcRequest();
       router.replace(buildLocalizedHref("/contact", "", lang), { scroll: false });
-      setStatus("success");
-      setMessage(`${copy.successTitle} ${copy.successText}`);
+      onSentChange(true);
     } catch (error) {
       setStatus("error");
       setMessage(error instanceof Error ? error.message : copy.genericError);
@@ -183,7 +213,7 @@ My questions or preferences:
   return (
     // action/method are the fallback for a submit before JavaScript has loaded.
     <form action="/api/contact" method="post" onSubmit={handleSubmit} className="panel-soft p-6 sm:p-7">
-      {(status === "success" || (success && status === "idle" && !isSubmitting)) && (
+      {(isSent || (success && status === "idle" && !isSubmitting)) && (
         <div className="mb-6 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-emerald-900">
           <p className="text-sm font-semibold">{copy.successTitle}</p>
           <p className="mt-1 text-sm">{copy.successText}</p>
@@ -303,6 +333,15 @@ My questions or preferences:
         <input type="hidden" name="pcSimpleBudget" value={pcSimpleBudget} />
         <input type="hidden" name="pcSimpleUse" value={pcSimpleUse} />
         <input type="hidden" name="pcSimpleNotes" value={pcSimpleNotes} />
+        <p className="text-sm leading-6 text-[color:var(--muted)]">
+          {lang === "nl" ? "We gebruiken je gegevens om je vraag te beantwoorden." : "We use your data to answer your question."}{" "}
+          <Link
+            href={buildLocalizedHref("/privacy", "", lang)}
+            className="underline! underline-offset-4 hover:text-[color:var(--accent)]"
+          >
+            {lang === "nl" ? "Lees onze privacyverklaring" : "Read our privacy policy"}
+          </Link>
+        </p>
         <button
           type="submit"
           disabled={isSubmitting}

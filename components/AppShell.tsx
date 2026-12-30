@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { useSearchParams } from "next/navigation";
+import CookieConsent from "./CookieConsent";
 import Footer from "./Footer";
 import Header from "./Header";
 import { resolveLang } from "@/lib/i18n";
@@ -21,6 +22,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         <main className="min-w-0 flex-1 pt-6 sm:pt-8 lg:pt-10">{children}</main>
         <Footer lang={lang} />
       </div>
+      <CookieConsent lang={lang} />
     </div>
   );
 }
