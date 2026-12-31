@@ -1,46 +1,20 @@
 import type { MetadataRoute } from "next";
 
-import { siteUrl } from "@/lib/seo";
+import type { Lang } from "@/lib/i18n";
+import { languageAlternates, pages, pageUrl, type PagePath } from "@/lib/pages";
+
+const langs: Lang[] = ["nl", "en"];
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date();
 
-  return [
-    {
-      url: siteUrl,
+  return (Object.keys(pages) as PagePath[]).flatMap((path) =>
+    langs.map((lang) => ({
+      url: pageUrl(path, lang),
       lastModified: now,
-      changeFrequency: "weekly",
-      priority: 1,
-    },
-    {
-      url: `${siteUrl}/about`,
-      lastModified: now,
-      changeFrequency: "monthly",
-      priority: 0.8,
-    },
-    {
-      url: `${siteUrl}/pc-builder`,
-      lastModified: now,
-      changeFrequency: "weekly",
-      priority: 0.9,
-    },
-    {
-      url: `${siteUrl}/pricing`,
-      lastModified: now,
-      changeFrequency: "monthly",
-      priority: 0.8,
-    },
-    {
-      url: `${siteUrl}/contact`,
-      lastModified: now,
-      changeFrequency: "monthly",
-      priority: 0.8,
-    },
-    {
-      url: `${siteUrl}/privacy`,
-      lastModified: now,
-      changeFrequency: "yearly",
-      priority: 0.3,
-    },
-  ];
+      changeFrequency: pages[path].changeFrequency,
+      priority: pages[path].priority,
+      alternates: { languages: languageAlternates(path) },
+    })),
+  );
 }

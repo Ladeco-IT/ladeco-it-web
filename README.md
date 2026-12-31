@@ -25,6 +25,8 @@ npm run build
 
 ## Structuur
 
+- `app/(nl)` en `app/en`: Nederlandse adressen (`/about`) en Engelse adressen (`/en/about`). De inhoud staat in `components/pages`.
+- `lib/pages.ts`: titel, beschrijving, hreflang en sitemapgegevens per pagina. Een nieuwe pagina voeg je hier toe en in beide app-mappen.
 - `lib/serviceRates.ts`: tarieven op `/pricing`.
 - `lib/consent.ts` en `components/CookieConsent.tsx`: cookiekeuze. Google laadt pas na toestemming.
 - `lib/pcRequest.ts`: geeft keuzes uit de pc-builder via `sessionStorage` door aan het contactformulier.

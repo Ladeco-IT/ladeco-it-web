@@ -4,17 +4,16 @@ import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { buildLocalizedHref, resolveLang , type Lang } from "@/lib/i18n";
+import { buildLocalizedHref, resolveLang, stripLangPrefix, type Lang } from "@/lib/i18n";
 
 type HeaderProps = {
   lang: Lang;
-  searchParams: string;
 };
 
-export default function Header({ lang, searchParams }: HeaderProps) {
+export default function Header({ lang }: HeaderProps) {
   const [isOpen, setIsOpen] = useState(false);
   const router = useRouter();
-  const pathname = usePathname();
+  const pathname = stripLangPrefix(usePathname());
   const navLinks = [
     { href: "/", label: lang === "nl" ? "Home" : "Home" },
     { href: "/pc-builder", label: lang === "nl" ? "PC Builder" : "PC Builder" },
@@ -25,7 +24,7 @@ export default function Header({ lang, searchParams }: HeaderProps) {
 
   function handleLanguageChange(nextLang: string) {
     const resolved = resolveLang(nextLang);
-    router.replace(buildLocalizedHref(pathname, searchParams, resolved));
+    router.replace(buildLocalizedHref(pathname, window.location.search, resolved));
     setIsOpen(false);
   }
 
