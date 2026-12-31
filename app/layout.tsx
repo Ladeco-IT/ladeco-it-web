@@ -1,19 +1,8 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
 import { Suspense } from "react";
 import "./globals.css";
 import AppShell from "@/components/AppShell";
 import { defaultKeywords, siteDescription, siteName, siteUrl, socialImage } from "@/lib/seo";
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -76,7 +65,7 @@ export default function RootLayout({
     <html
       lang="nl"
       data-scroll-behavior="smooth"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className="h-full antialiased"
     >
       <head>
         <link rel="icon" href="/logo.png" media="(prefers-color-scheme: light)" />
@@ -107,7 +96,7 @@ export default function RootLayout({
         {"@context":"https://schema.org","@type":"Organization","name":"Ladeco IT","url":"https://ladeco-it.com","logo":"https://ladeco-it.com/logo.png"}
         ` }} />
       </head>
-      <body className="min-h-full bg-slate-50 text-slate-950 transition-colors duration-200 dark:bg-slate-950 dark:text-slate-100">
+      <body className="min-h-full">
         <Suspense fallback={null}>
           <AppShell>{children}</AppShell>
         </Suspense>
