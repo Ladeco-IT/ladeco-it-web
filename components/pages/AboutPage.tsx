@@ -1,52 +1,9 @@
-import type { Metadata } from "next";
 import Image from "next/image";
 
-import { resolveLang } from "@/lib/i18n";
-import { defaultKeywords, siteName, socialImage } from "@/lib/seo";
+import type { Lang } from "@/lib/i18n";
 import RevealOnScroll from "@/components/RevealOnScroll";
 
-const aboutCopy = {
-  nl: {
-    title: "Over ons",
-    description: "Leer hoe Ladeco IT werkt: eerlijk advies, praktische uitvoering en service die verder helpt.",
-  },
-  en: {
-    title: "About us",
-    description: "Learn how Ladeco IT works: honest advice, practical execution and service that helps you move forward.",
-  },
-};
-
-export const metadata: Metadata = {
-  title: aboutCopy.nl.title,
-  description: aboutCopy.nl.description,
-  alternates: {
-    canonical: "/about",
-  },
-  keywords: [...defaultKeywords, "over Ladeco IT", "IT bedrijf", "lokale IT service"],
-  openGraph: {
-    title: `Over ons | ${siteName}`,
-    description: aboutCopy.nl.description,
-    url: "/about",
-    images: [
-      {
-        url: socialImage,
-        width: 1200,
-        height: 630,
-        alt: siteName,
-      },
-    ],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: `Over ons | ${siteName}`,
-    description: aboutCopy.nl.description,
-    images: [socialImage],
-  },
-};
-
-export default async function AboutPage({ searchParams }: { searchParams?: Promise<{ lang?: string }> }) {
-  const resolvedSearchParams = await searchParams;
-  const lang = resolveLang(resolvedSearchParams?.lang);
+export default function AboutPage({ lang }: { lang: Lang }) {
   const copy = lang === "nl"
     ? {
         eyebrow: "Over ons",

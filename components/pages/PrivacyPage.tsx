@@ -1,28 +1,8 @@
-import type { Metadata } from "next";
-
-import { resolveLang } from "@/lib/i18n";
-import { siteName, socialImage } from "@/lib/seo";
+import type { Lang } from "@/lib/i18n";
 
 const company = {
   name: "Ladeco-IT, Alessio Depreytere",
   address: "President Rooseveltplein 14 bus 51, 8500 Kortrijk",
-};
-
-const title = "Privacyverklaring";
-const description = "Lees welke gegevens Ladeco IT verwerkt via deze website, waarom, hoelang en welke rechten je hebt.";
-
-export const metadata: Metadata = {
-  title,
-  description,
-  alternates: {
-    canonical: "/privacy",
-  },
-  openGraph: {
-    title: `${title} | ${siteName}`,
-    description,
-    url: "/privacy",
-    images: [{ url: socialImage, width: 1200, height: 630, alt: siteName }],
-  },
 };
 
 const linkClass = "underline! underline-offset-4 hover:text-[color:var(--accent)]";
@@ -271,9 +251,7 @@ const sectionsEn: Section[] = [
   },
 ];
 
-export default async function PrivacyPage({ searchParams }: { searchParams?: Promise<{ lang?: string }> }) {
-  const resolvedSearchParams = await searchParams;
-  const lang = resolveLang(resolvedSearchParams?.lang);
+export default function PrivacyPage({ lang }: { lang: Lang }) {
   const sections = lang === "nl" ? sectionsNl : sectionsEn;
 
   return (

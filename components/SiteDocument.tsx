@@ -1,72 +1,15 @@
-import type { Metadata } from "next";
-import { Suspense } from "react";
-import "./globals.css";
 import AppShell from "@/components/AppShell";
-import { defaultKeywords, siteDescription, siteName, siteUrl, socialImage } from "@/lib/seo";
+import type { Lang } from "@/lib/i18n";
 
-export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
-  title: {
-    default: siteName,
-    template: `%s | ${siteName}`,
-  },
-  description: siteDescription,
-  keywords: defaultKeywords,
-  authors: [{ name: siteName }],
-  creator: siteName,
-  publisher: siteName,
-  alternates: {
-    canonical: "/",
-  },
-  openGraph: {
-    type: "website",
-    locale: "nl_BE",
-    url: "/",
-    siteName,
-    title: siteName,
-    description: siteDescription,
-    images: [
-      {
-        url: socialImage,
-        width: 1200,
-        height: 630,
-        alt: siteName,
-      },
-    ],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: siteName,
-    description: siteDescription,
-    images: [socialImage],
-  },
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: {
-      index: true,
-      follow: true,
-      "max-image-preview": "large",
-      "max-snippet": -1,
-      "max-video-preview": -1,
-    },
-  },
-  icons: {
-    icon: "/logo.png",
-  }
-};
-
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+// The html document shared by the Dutch and English root layouts.
+export default function SiteDocument({ lang, children }: { lang: Lang; children: React.ReactNode }) {
   return (
     <html
-      lang="nl"
+      lang={lang}
       data-scroll-behavior="smooth"
       className="h-full antialiased"
     >
+      {/* eslint-disable-next-line @next/next/no-head-element -- app router document, not a page */}
       <head>
         <link rel="icon" href="/logo.png" media="(prefers-color-scheme: light)" />
         <link rel="icon" href="/logo-dark.png" media="(prefers-color-scheme: dark)" />
@@ -97,9 +40,7 @@ export default function RootLayout({
         ` }} />
       </head>
       <body className="min-h-full">
-        <Suspense fallback={null}>
-          <AppShell>{children}</AppShell>
-        </Suspense>
+        <AppShell lang={lang}>{children}</AppShell>
       </body>
     </html>
   );

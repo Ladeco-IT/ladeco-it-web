@@ -170,7 +170,7 @@ export default function PcBuilderExperience({ lang }: PcBuilderExperienceProps) 
               <Link href={simpleQuoteLink} onClick={handleRequest} className="story-link inline-flex justify-center">
                 {wantsOrderAndPaymentLink ? copy.orderIntentCta : copy.simpleCta}
               </Link>
-              <Link href={buildLocalizedHref("/contact", lang === "nl" ? "" : "lang=en", lang)} className="story-link inline-flex justify-center">
+              <Link href={buildLocalizedHref("/contact", "", lang)} className="story-link inline-flex justify-center">
                 {lang === "nl" ? "Algemeen contact" : "General contact"}
               </Link>
             </div>

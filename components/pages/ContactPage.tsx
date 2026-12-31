@@ -1,51 +1,8 @@
-import type { Metadata } from "next";
 import { Suspense } from "react";
 import ContactForm from "@/components/ContactForm";
-import { resolveLang } from "@/lib/i18n";
-import { defaultKeywords, siteName, socialImage } from "@/lib/seo";
+import type { Lang } from "@/lib/i18n";
 
-const contactCopy = {
-  nl: {
-    title: "Contact",
-    description: "Neem contact op met Ladeco IT voor een vraag, advies of een offerte op maat.",
-  },
-  en: {
-    title: "Contact",
-    description: "Contact Ladeco IT for a question, advice or a custom quote.",
-  },
-};
-
-export const metadata: Metadata = {
-  title: contactCopy.nl.title,
-  description: contactCopy.nl.description,
-  alternates: {
-    canonical: "/contact",
-  },
-  keywords: [...defaultKeywords, "contact IT", "offerte IT", "computer service"],
-  openGraph: {
-    title: `Contact | ${siteName}`,
-    description: contactCopy.nl.description,
-    url: "/contact",
-    images: [
-      {
-        url: socialImage,
-        width: 1200,
-        height: 630,
-        alt: siteName,
-      },
-    ],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: `Contact | ${siteName}`,
-    description: contactCopy.nl.description,
-    images: [socialImage],
-  },
-};
-
-export default async function ContactPage({ searchParams }: { searchParams?: Promise<{ lang?: string }> }) {
-  const resolvedSearchParams = await searchParams;
-  const lang = resolveLang(resolvedSearchParams?.lang);
+export default function ContactPage({ lang }: { lang: Lang }) {
   const copy = lang === "nl"
     ? {
       eyebrow: "Contact",

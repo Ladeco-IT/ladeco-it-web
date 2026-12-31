@@ -6,19 +6,18 @@ export function resolveLang(value: string | string[] | null | undefined): Lang {
   return normalized === "en" ? "en" : "nl";
 }
 
-export function buildLocalizedHref(
-  pathname: string,
-  currentSearchParams: string,
-  lang: Lang,
-) {
+// "/en/about" -> "/about". Dutch pages have no prefix.
+export function stripLangPrefix(pathname: string) {
+  return pathname.replace(/^\/en(?=\/|$)/, "") || "/";
+}
+
+// Takes the path without language prefix: ("/about", "", "en") -> "/en/about".
+export function buildLocalizedHref(pathname: string, currentSearchParams: string, lang: Lang) {
   const params = new URLSearchParams(currentSearchParams);
+  // Left over from the old ?lang=en addresses.
+  params.delete("lang");
 
-  if (lang === "nl") {
-    params.delete("lang");
-  } else {
-    params.set("lang", lang);
-  }
-
+  const path = lang === "nl" ? pathname : pathname === "/" ? "/en" : `/en${pathname}`;
   const query = params.toString();
-  return query ? `${pathname}?${query}` : pathname;
+  return query ? `${path}?${query}` : path;
 }

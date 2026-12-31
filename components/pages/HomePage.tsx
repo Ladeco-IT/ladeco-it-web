@@ -1,40 +1,8 @@
 import Image from "next/image";
-import type { Metadata } from "next";
-import { buildLocalizedHref, resolveLang } from "@/lib/i18n";
-import { defaultKeywords, siteDescription, siteName, socialImage } from "@/lib/seo";
+import { buildLocalizedHref, type Lang } from "@/lib/i18n";
 import RevealOnScroll from "@/components/RevealOnScroll";
 
-export const metadata: Metadata = {
-  title: siteName,
-  description: siteDescription,
-  alternates: {
-    canonical: "/",
-  },
-  keywords: defaultKeywords,
-  openGraph: {
-    title: siteName,
-    description: siteDescription,
-    url: "/",
-    images: [
-      {
-        url: socialImage,
-        width: 1200,
-        height: 630,
-        alt: siteName,
-      },
-    ],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: siteName,
-    description: siteDescription,
-    images: [socialImage],
-  },
-};
-
-export default async function Home({ searchParams }: { searchParams?: Promise<{ lang?: string }> }) {
-  const resolvedSearchParams = await searchParams;
-  const lang = resolveLang(resolvedSearchParams?.lang);
+export default function HomePage({ lang }: { lang: Lang }) {
   const copy = lang === "nl"
     ? {
         eyebrow: "IT-service op maat",
@@ -125,11 +93,11 @@ export default async function Home({ searchParams }: { searchParams?: Promise<{ 
             {copy.intro}
           </p>
           <div className="flex flex-col gap-3 sm:flex-row">
-            <a href={buildLocalizedHref("/contact", resolvedSearchParams?.lang ? `lang=${resolvedSearchParams.lang}` : "", lang)} className="story-link justify-center sm:justify-start">
+            <a href={buildLocalizedHref("/contact", "", lang)} className="story-link justify-center sm:justify-start">
               {copy.primary}
               <span aria-hidden="true">↗</span>
             </a>
-            <a href={buildLocalizedHref("/about", resolvedSearchParams?.lang ? `lang=${resolvedSearchParams.lang}` : "", lang)} className="story-link justify-center sm:justify-start">
+            <a href={buildLocalizedHref("/about", "", lang)} className="story-link justify-center sm:justify-start">
               {copy.secondary}
             </a>
           </div>
